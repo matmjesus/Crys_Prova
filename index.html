@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LawQuiz - Estilo Kahoot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --kahoot-purple: #46178f;
+            --kahoot-dark-purple: #33106b;
+            --kahoot-red: #e21b3c;
+            --kahoot-blue: #1368ce;
+            --kahoot-yellow: #d89e00;
+            --kahoot-green: #26890c;
+            --white: #ffffff;
+            --gray-light: #f2f2f2;
+            --text-dark: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--kahoot-purple);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--white);
+            color: var(--text-dark);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            text-align: center;
+            display: none; /* Controlado via JS */
+        }
+
+        .active {
+            display: block;
+        }
+
+        /* Estilo Kahoot para Títulos */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--kahoot-purple);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* Alerta de IA */
+        .ai-warning {
+            background-color: #ffe6e6;
+            color: #b30000;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px solid #ffb3b3;
+        }
+
+        /* Inputs e Botões Gerais */
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--kahoot-purple);
+            outline: none;
+        }
+
+        .btn-primary {
+            background-color: var(--kahoot-green);
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 0 #1e6b0a;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* Layout do Quiz */
+        .progress-bar {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #111;
+        }
+
+        /* Grid de Alternativas Estilo Kahoot */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media(min-width: 480px) {
+            .answers-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .answer-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 18px 12px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--white);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            transition: opacity 0.2s, transform 0.1s;
+            position: relative;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .answer-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Formas Geométricas do Kahoot */
+        .answer-btn::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            background-color: rgba(255,255,255,0.3);
+            flex-shrink: 0;
+        }
+
+        .btn-red    { background-color: var(--kahoot-red); }
+        .btn-red::before { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); } /* Triângulo */
+
+        .btn-blue   { background-color: var(--kahoot-blue); }
+        .btn-blue::before { clip-path:具; border-radius: 50%; } /* Círculo (ajustado em clip-path abaixo) */
+        .btn-blue::before { clip-path: circle(50% at 50% 50%); }
+
+        .btn-yellow { background-color: var(--kahoot-yellow); }
+        .btn-yellow::before { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); } /* Losango */
+
+        .btn-green  { background-color: var(--kahoot-green); }
+        .btn-green::before { clip-path: inset(0% 0% 0% 0%); } /* Quadrado */
+
+        /* Estados de feedback das respostas */
+        .answer-btn.correct-highlight {
+            border: 4px solid #000;
+        }
+        .answer-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .answer-btn.disabled.correct-highlight {
+            opacity: 1;
+        }
+
+        /* Caixa de Feedback/Explicação */
+        .feedback-box {
+            margin-top: 15px;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            display: none;
+            text-align: left;
+            font-weight: bold;
+        }
+        .feedback-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 6px solid var(--kahoot-green);
+        }
+        .feedback-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 6px solid var(--kahoot-red);
+        }
+
+        .next-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        /* Boletim de Desempenho */
+        .report-card {
+            text-align: left;
+            background-color: var(--gray-light);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            font-size: 1.1rem;
+        }
+        .report-item:last-child {
+            border-bottom: none;
+        }
+        .score-highlight {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--kahoot-purple);
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-start" class="container active">
+        <h1>LawQuiz</h1>
+        <div class="ai-warning">
+            ⚠️ ATENÇÃO: Este quiz foi gerado por Inteligência Artificial. Embora revisado, pode conter erros conceituais ou imprecisões jurídicas.
+        </div>
+        <h2>Bem-vindo! Insira seu nome para iniciar o desafio:</h2>
+        <input type="text" id="student-name" placeholder="Seu apelido ou nome..." autocomplete="off">
+        <button class="btn-primary" onclick="startQuiz()">Inserir Pin / Jogar</button>
+    </div>
+
+    <div id="screen-quiz" class="container">
+        <div class="progress-bar">
+            Pergunta: <span id="current-q-num">1</span>/20
+        </div>
+        <div class="question-text" id="question-field">Texto da Pergunta</div>
+        
+        <div class="answers-grid">
+            <button class="answer-btn btn-red" id="opt0" onclick="checkAnswer(0)"></button>
+            <button class="answer-btn btn-blue" id="opt1" onclick="checkAnswer(1)"></button>
+            <button class="answer-btn btn-yellow" id="opt2" onclick="checkAnswer(2)"></button>
+            <button class="answer-btn btn-green" id="opt3" onclick="checkAnswer(3)"></button>
+        </div>
+
+        <div id="feedback-field" class="feedback-box">Explicação técnica aqui.</div>
+
+        <div class="next-container" id="next-box">
+            <button class="btn-primary" onclick="nextQuestion()">Avançar ➡️</button>
+        </div>
+    </div>
+
+    <div id="screen-result" class="container">
+        <h1>Fim do Jogo!</h1>
+        <h2>Boletim de Desempenho</h2>
+        <div class="report-card">
+            <div class="report-item">
+                <span>Estudante:</span>
+                <strong id="res-name">-</strong>
+            </div>
+            <div class="report-item">
+                <span>Total de Perguntas:</span>
+                <strong>20</strong>
+            </div>
+            <div class="report-item">
+                <span>Respostas Corretas:</span>
+                <strong style="color: var(--kahoot-green);" id="res-correct">0</strong>
+            </div>
+            <div class="report-item">
+                <span>Respostas Erradas:</span>
+                <strong style="color: var(--kahoot-red);" id="res-wrong">0</strong>
+            </div>
+            <div class="score-highlight" id="res-percent">0%</div>
+        </div>
+        <button class="btn-primary" onclick="restartQuiz()">Jogar Novamente 🔄</button>
+    </div>
+
+    <script>
+        // Banco de Dados de Questões baseado integralmente no PDF anexado
+        const quizData = [
+            {
+                q: "Qual o número mínimo de pessoas exigido por lei para caracterizar uma Organização Criminosa (ORCRIM)?",
+                options: ["2 pessoas", "3 pessoas", "4 ou mais pessoas", "5 ou mais pessoas"],
+                correct: 2,
+                explain: "Parabéns! O art. 1º, § 1º da Lei nº 12.850/2013 define expressamente o mínimo de 4 ou mais pessoas."
+            },
+            {
+                q: "A Organização Criminosa exige uma estrutura formalizada em cartório e organogramas empresariais oficiais?",
+                options: ["Sim, a formalidade é requisito essencial", "Não, a estrutura pode ser ordenada de forma informal", "Depende se houver funcionário público envolvido", "Apenas se atuar no âmbito transnacional"],
+                correct: 1,
+                explain: "Correto! A lei menciona 'estruturalmente ordenada e caracterizada pela divisão de tarefas, ainda que informalmente'."
+            },
+            {
+                q: "A vantagem buscada por uma Organização Criminosa precisa ser obrigatoriamente de caráter econômico (dinheiro)?",
+                options: ["Sim, o objetivo deve ser apenas lucro financeiro", "Não, pode ser vantagem de qualquer natureza (política, territorial, etc.)", "Sim, salvo se envolver tráfico internacional", "Não, mas deve ser exclusivamente vantagem funcional"],
+                correct: 1,
+                explain: "Exato! O erro clássico de prova é achar que é apenas dinheiro. A lei abrange vantagem de 'qualquer natureza'."
+            },
+            {
+                q: "Para ser enquadrada na Lei nº 12.850/2013, a infração penal visada pelo grupo deve possuir qual patamar de pena?",
+                options: ["Pena mínima superior a 2 anos", "Pena máxima superior a 4 anos ou caráter transnacional", "Pena máxima superior a 8 anos", "Qualquer crime de perigo abstrato"],
+                correct: 1,
+                explain: "Perfeito! A lei exige infrações penais com pena máxima superior a 4 anos ou que possuam caráter transnacional."
+            },
+            {
+                q: "Qual instituto do Código Penal (Art. 288) exige o número mínimo de 3 ou mais pessoas sem necessidade de estrutura complexa?",
+                options: ["Concurso de pessoas", "Associação Criminosa", "Organização Criminosa", "Milícia armada"],
+                correct: 1,
+                explain: "Muito bem! A associação criminosa comum (Art. 288, CP) exige 3 ou mais pessoas e não demanda a estrutura ordenada da ORCRIM."
+            },
+            {
+                q: "O crime de integrar ou promover organização criminosa (Art. 2º) se consuma apenas se os crimes planejados forem executados?",
+                options: ["Sim, necessita da consumação do crime-fim", "Não, trata-se de crime autônomo e de perigo abstrato", "Apenas se houver prejuízo à administração pública", "Depende de autorização judicial para punir"],
+                correct: 1,
+                explain: "Correto! É um crime autônomo. O risco à paz pública pune a existência da estrutura organizada, antes mesmo de realizarem os planos."
+            },
+            {
+                q: "Se um agente promove, financia e integra a mesma organização criminosa no mesmo contexto, ele responde por quantos crimes?",
+                options: ["Três crimes em concurso material", "Dois crimes em concurso formal", "Crime único, pois é um tipo misto alternativo", "Nenhum, há consunção total"],
+                correct: 2,
+                explain: "Boa! Como o artigo traz vários núcleos num tipo misto alternativo, praticar mais de um no mesmo contexto gera crime único."
+            },
+            {
+                q: "Qual a fração de aumento de pena se houver o emprego de arma de fogo na atuação da organização criminosa?",
+                options: ["Aumenta de 1/6 a 2/3", "Aumenta até a metade", "Aumenta o dobro", "Aumenta em 1/3 fixo"],
+                correct: 1,
+                explain: "Certo! O emprego de arma de fogo gera o aumento de pena 'até a metade'."
+            },
+            {
+                q: "A participação de criança ou adolescente na organização criminosa gera qual consequência na pena?",
+                options: ["Causa de aumento de 1/6 a 2/3", "Agravante genérica do Código Penal", "Aumento de até a metade", "Qualifica o crime com pena em dobro"],
+                correct: 0,
+                explain: "Exato! A presença de menor de idade gera o aumento na fração de 1/6 a 2/3."
+            },
+            {
+                q: "Com o trânsito em julgado da condenação, por quantos anos o funcionário público fica interditado para o exercício de nova função?",
+                options: ["Por 4 anos", "Por 5 anos", "Por 8 anos após o cumprimento da pena", "Fica banido perpetuamente"],
+                correct: 2,
+                explain: "Perfeito! A interdição para o exercício de cargo ou função pública é de 8 anos subsequentes ao cumprimento da pena."
+            },
+            {
+                q: "Sobre a Colaboração Premiada, qual o papel do Juiz na fase de negociação do acordo?",
+                options: ["O juiz comanda e dita os termos das negociações", "O juiz não participa das negociações, fazendo apenas o controle posterior", "O juiz negocia junto com o Ministério Público", "O juiz só participa se o réu for menor de idade"],
+                correct: 1,
+                explain: "Correto! Para preservar sua imparcialidade, o magistrado jamais participa das negociações do acordo."
+            },
+            {
+                q: "É permitida a condenação penal de um indivíduo baseada exclusivamente nas declarações de um colaborador premiado?",
+                options: ["Sim, pois tem presunção de veracidade", "Não, a palavra do colaborador exige elementos de corroboração", "Sim, desde que homologada por colegiado de juízes", "Apenas em crimes hediondos"],
+                correct: 1,
+                explain: "Muito bem! Nenhuma condenação pode ser fundamentada apenas nas palavras do delator; exige-se provas de corroboração."
+            },
+            {
+                q: "A técnica da Ação Controlada exige autorização judicial prévia para que a polícia retarde a intervenção?",
+                options: ["Sim, sob pena de nulidade absoluta", "Não, exige apenas comunicação prévia ao juiz competente", "Não, dispensa qualquer aviso ao Poder Judiciário", "Exige autorização apenas se for de caráter transnacional"],
+                correct: 1,
+                explain: "Certo! Pegadinha clássica de concurso: a Ação Controlada na ORCRIM exige comunicação prévia, não autorização prévia."
+            },
+            {
+                q: "Qual o prazo inicial máximo estipulado em lei para a realização da Infiltração de Agentes?",
+                options: ["Até 30 dias", "Até 3 meses", "Até 6 meses, permitidas renovações", "Até 1 ano improrrogável"],
+                correct: 2,
+                explain: "Isso mesmo! A lei estipula o prazo de até 6 meses, podendo haver renovações se demonstrada a necessidade real."
+            },
+            {
+                q: "De acordo com o entendimento fixado pelo STF (Tema 506), qual a natureza jurídica do porte de cannabis para consumo pessoal?",
+                options: ["Infração penal de menor potencial ofensivo", "Afastou-se a natureza penal, mantendo a ilicitude extrapenal", "Tornou-se conduta plenamente lícita e comercializável", "Constitui crime hediondo atenuado"],
+                correct: 1,
+                explain: "Excelente! O STF descriminalizou a conduta (retirou o caráter penal), mas ela continua sendo um ilícito administrativo/extrapenal."
+            },
+            {
+                q: "No crime de Tráfico de Drogas (Art. 33 da Lei 11.343/06), a comprovação de lucro ou venda efetiva é obrigatória?",
+                options: ["Sim, sem venda não há tráfico", "Não, o crime pune condutas como guardar, transportar e fornecer gratuitamente", "Apenas se a quantidade for considerada grande", "Sim, exige-se o dolo de mercancia explícito"],
+                correct: 1,
+                explain: "Perfeito! O tráfico possui 18 verbos e pune inclusive o fornecimento da substância de forma totalmente gratuita."
+            },
+            {
+                q: "Quais os requisitos cumulativos para a concessão do benefício do Tráfico Privilegiado (Art. 33, §4º)?",
+                options: ["Confissão e colaboração premiada", "Primariedade, bons antecedentes, não dedicação a atividades criminosas e não integrar ORCRIM", "Pequena quantidade e assistência de defensor público", "Ser usuário crônico comprovado por perícia"],
+                correct: 1,
+                explain: "Exato! O redutor visa beneficiar o criminoso estritamente ocasional que cumpra todos esses critérios cumulativos."
+            },
+            {
+                q: "O Tráfico Privilegiado é considerado um crime hediondo ou equiparado pelas normas vigentes?",
+                options: ["Sim, todo tráfico é equiparado a hediondo", "Não, o tráfico privilegiado NÃO é equiparado a hediondo", "Sim, exceto se a droga for cannabis", "Depende da avaliação discricionária do delegado"],
+                correct: 1,
+                explain: "Correto! Os tribunais e leis pacificaram que o tráfico com o privilégio aplicado perde a natureza equiparada a hediondo."
+            },
+            {
+                q: "Para a configuração do crime de Associação para o Tráfico (Art. 35), quantas pessoas são necessárias e qual o requisito temporal?",
+                options: ["3 ou mais pessoas e vínculo eventual", "2 ou mais pessoas e vínculo estável e permanente", "4 ou mais pessoas e estrutura ordenada", "2 pessoas e prática de um único crime isolado"],
+                correct: 1,
+                explain: "Muito bem! A associação para o tráfico exige no mínimo 2 pessoas agindo com estabilidade e permanência."
+            },
+            {
+                q: "Se maquinários de fabricação e as drogas forem apreendidos juntos no mesmo contexto prático do agente, o que ocorre?",
+                options: ["O agente responde por concurso material obrigatório dos Arts. 33 e 34", "Ocorre a consunção (absorção), respondendo em regra apenas pelo Tráfico (Art. 33)", "O processo é anulado por excesso de acusação", "A pena do Art. 34 zera automaticamente"],
+                correct: 1,
+                explain: "Perfeito! Havendo mesmo contexto, o crime-fim (tráfico) absorve o crime-meio (posse do maquinário de fabricação)."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let username = "";
+
+        // Inicializa o Quiz salvando o nome do estudante
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (nameInput === "") {
+                alert("Por favor, insira um nome ou apelido para começar!");
+                return;
+            }
+            username = nameInput;
+            document.getElementById('screen-start').classList.remove('active');
+            document.getElementById('screen-quiz').classList.add('active');
+            loadQuestion();
+        }
+
+        // Renderiza a questão atual em tela
+        function loadQuestion() {
+            // Resetar feedbacks e botões
+            document.getElementById('feedback-field').style.display = "none";
+            document.getElementById('next-box').style.display = "none";
+            
+            const qData = quizData[currentQuestion];
+            document.getElementById('current-q-num').innerText = currentQuestion + 1;
+            document.getElementById('question-field').innerText = qData.q;
+
+            // Inserir os textos nas alternativas estilizadas
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt${i}`);
+                btn.innerText = qData.options[i];
+                btn.className = `answer-btn ${getKahootColorClass(i)}`; // Limpa estados de correto/desabilitado
+            }
+        }
+
+        // Retorna a cor correspondente do botão estilo Kahoot
+        function getKahootColorClass(index) {
+            if (index === 0) return "btn-red";
+            if (index === 1) return "btn-blue";
+            if (index === 2) return "btn-yellow";
+            return "btn-green";
+        }
+
+        // Verifica a resposta escolhida pelo estudante
+        function checkAnswer(selectedIndex) {
+            const qData = quizData[currentQuestion];
+            const feedbackBox = document.getElementById('feedback-field');
+            
+            // Destacar a alternativa correta
+            document.getElementById(`opt${qData.correct}`).classList.add('correct-highlight');
+
+            if (selectedIndex === qData.correct) {
+                score++;
+                feedbackBox.innerText = `🔥 CORRETO! — ${qData.explain}`;
+                feedbackBox.className = "feedback-box feedback-success";
+            } else {
+                feedbackBox.innerText = `❌ INCORRETO! — A resposta certa era: "${qData.options[qData.correct]}". \n\nCorreção: ${qData.explain}`;
+                feedbackBox.className = "feedback-box feedback-danger";
+            }
+
+            // Desabilitar cliques adicionais e exibir feedback
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt${i}`).classList.add('disabled');
+            }
+            feedbackBox.style.display = "block";
+            document.getElementById('next-box').style.display = "block";
+        }
+
+        // Gerencia a paginação / avanço das questões
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Exibe a tela final com o Boletim de Desempenho
+        function showResults() {
+            document.getElementById('screen-quiz').classList.remove('active');
+            document.getElementById('screen-result').classList.add('active');
+
+            const wrongAnswers = quizData.length - score;
+            const percent = Math.round((score / quizData.length) * 100);
+
+            document.getElementById('res-name').innerText = username;
+            document.getElementById('res-correct').innerText = score;
+            document.getElementById('res-wrong').innerText = wrongAnswers;
+            document.getElementById('res-percent').innerText = `${percent}%`;
+        }
+
+        // Reinicia os parâmetros para uma nova partida
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('screen-result').classList.remove('active');
+            document.getElementById('screen-start').classList.add('active');
+            document.getElementById('student-name').value = "";
+        }
+    </script>
+</body>
+</html>
